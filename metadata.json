@@ -1,0 +1,6 @@
+{
+  "name": "Dunia Belajar Kotak — Kelas 7 Genap",
+  "description": "Aplikasi belajar interaktif, latihan hafalan uraian, cetak A4, dan ujian aman terkunci dengan pemandu suara MauPintar untuk SMP/MTs Kelas 7 Semester Genap (Kurikulum Merdeka, konteks Sidoarjo–Porong).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

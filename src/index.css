@@ -1,0 +1,288 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --font-pixel: "Silkscreen", ui-monospace, monospace;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --sky-top: #cfe9f7;
+  --sky-bottom: #eff7fb;
+  --grass-top: #4d9a3e;
+  --grass-edge: #35702a;
+  --dirt-base: #7c5838;
+  --dirt-dark: #5f4127;
+  --stone-face: #e5e7eb;
+  --stone-border: #1e293b;
+  --stone-shadow: #64748b;
+  --panel-bg: #ffffff;
+  --panel-muted: #f4f6f8;
+  --ink-primary: #0f172a;
+  --ink-muted: #475569;
+}
+
+.dark {
+  --sky-top: #0f172a;
+  --sky-bottom: #172033;
+  --grass-top: #2f6c28;
+  --grass-edge: #1e4b1a;
+  --dirt-base: #3b2a1c;
+  --dirt-dark: #2a1d13;
+  --stone-face: #1e293b;
+  --stone-border: #475569;
+  --stone-shadow: #020617;
+  --panel-bg: #111827;
+  --panel-muted: #1e293b;
+  --ink-primary: #f1f5f9;
+  --ink-muted: #94a3b8;
+}
+
+html, body {
+  font-family: var(--font-sans);
+  background-color: var(--sky-bottom);
+  color: var(--ink-primary);
+  overscroll-behavior: none;
+}
+
+.font-pixel {
+  font-family: var(--font-pixel);
+  letter-spacing: -0.02em;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Original CSS blocky sandbox textures (no third-party copyrighted textures) */
+.bg-sky-world {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.7) 0%, transparent 28%),
+    linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 46%, var(--sky-bottom) 100%);
+}
+
+.dark .bg-sky-world {
+  background:
+    linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(180deg, #0b1220 0%, #111b2e 60%, #0f172a 100%);
+  background-size: 32px 32px, 32px 32px, 100% 100%;
+}
+
+.bg-pixel-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.dark .bg-pixel-grid {
+  background-image:
+    linear-gradient(to right, rgba(241, 245, 249, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(241, 245, 249, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.grass-strip {
+  height: 10px;
+  background-color: var(--grass-top);
+  background-image:
+    linear-gradient(90deg, rgba(255,255,255,0.12) 0 8px, transparent 8px 16px),
+    linear-gradient(180deg, transparent 0 6px, var(--grass-edge) 6px 10px);
+  background-size: 16px 10px;
+}
+
+/* Flat 3D blocky pixel buttons */
+.btn-block {
+  border: 2px solid #0f172a;
+  box-shadow: 0 3px 0 #0f172a;
+  transition: transform 90ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 90ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease;
+}
+
+.dark .btn-block {
+  border-color: #64748b;
+  box-shadow: 0 3px 0 #020617;
+}
+
+.btn-block:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 #0f172a;
+}
+
+.dark .btn-block:hover:not(:disabled) {
+  box-shadow: 0 4px 0 #020617;
+}
+
+.btn-block:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0f172a;
+}
+
+.btn-block:focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+}
+
+/* Blocky reading panel (single elevation) */
+.block-card {
+  border: 2px solid #cbd5e1;
+  box-shadow: 0 3px 0 #cbd5e1;
+}
+
+.dark .block-card {
+  border-color: #334155;
+  box-shadow: 0 3px 0 #020617;
+}
+
+/* XP Progress bar */
+.xp-track {
+  background-color: #1e293b;
+  border: 2px solid #0f172a;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 14px,
+    rgba(255,255,255,0.08) 14px 16px
+  );
+}
+
+/* Strict Exam Lockdown surface */
+.exam-locked-surface {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+/* ============================================================
+   STRICT A4 PRINT SPECIFICATION (Times New Roman 11pt, clean B&W)
+   ============================================================ */
+@page {
+  size: A4 portrait;
+  margin: 20mm 15mm 20mm 20mm;
+}
+
+.print-document {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 11pt;
+  line-height: 1.22;
+  color: #000000;
+  background: #ffffff;
+}
+
+.print-document h1 {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 13pt;
+  font-weight: 700;
+  margin: 0 0 6pt 0;
+  line-height: 1.2;
+}
+
+.print-document h2 {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 12pt;
+  font-weight: 700;
+  margin: 12pt 0 4pt 0;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.print-document h3 {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 11pt;
+  font-weight: 700;
+  margin: 9pt 0 3pt 0;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.print-document p {
+  font-size: 11pt;
+  text-align: justify;
+  margin: 0 0 6pt 0;
+}
+
+.print-document table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6pt 0 10pt 0;
+  font-size: 10.5pt;
+}
+
+.print-document th,
+.print-document td {
+  border: 1px solid #000000;
+  padding: 4pt 6pt;
+  vertical-align: top;
+  text-align: left;
+}
+
+.print-document th {
+  background-color: #efefef !important;
+  font-weight: 700;
+}
+
+.print-document tr,
+.print-document figure,
+.print-avoid-break {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.print-page-break {
+  break-before: page;
+  page-break-before: always;
+}
+
+.print-answer-line {
+  height: 20pt;
+  border-bottom: 1px dotted #333333;
+  width: 100%;
+}
+
+@media print {
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: "Times New Roman", Times, serif !important;
+    font-size: 11pt !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-sheet-frame {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .print-document img {
+    max-width: 100% !important;
+    height: auto !important;
+    break-inside: avoid;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-block {
+    transition: none;
+  }
+}
