@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Lock, X, ShieldCheck, AlertCircle } from 'lucide-react';
+import { postJson } from '../utils/api';
 
 interface TeacherAuthModalProps {
   open: boolean;
@@ -31,21 +32,17 @@ export function TeacherAuthModal({
     setLoading(true);
     setError('');
     try {
-      const res = await fetch('/api/auth/teacher', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.token) {
-        setError(data.error || 'Sandi guru tidak sesuai.');
+      const result = await postJson<{ authenticated?: boolean; token?: string; error?: string }>(
+        '/api/auth/teacher',
+        { password }
+      );
+      if (!result.ok || !result.data?.token) {
+        setError(result.error || 'Sandi guru tidak sesuai.');
         setPassword('');
         return;
       }
       setPassword('');
-      onSuccess(data.token);
-    } catch {
-      setError('Gagal terhubung ke server verifikasi. Coba lagi.');
+      onSuccess(result.data.token);
     } finally {
       setLoading(false);
     }

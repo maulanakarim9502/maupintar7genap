@@ -15,6 +15,7 @@ import type { AppSettings, ExamSessionRecord } from '../types/curriculum';
 import { clearExamResults, exportResultsToCsv } from '../utils/storage';
 import { APP_BRAND_ORG, APP_NAME, LOGO_PATH } from '../config/appConfig';
 import { stopSpeaking } from '../utils/audio';
+import { postJson } from '../utils/api';
 
 interface TeacherPanelProps {
   teacherToken: string | null;
@@ -75,26 +76,18 @@ export function TeacherPanel({
       setPassMsg({ ok: false, text: 'Sandi baru minimal 6 karakter.' });
       return;
     }
-    try {
-      const res = await fetch('/api/auth/teacher/change-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${teacherToken}`,
-        },
-        body: JSON.stringify({ currentPassword: curPass, newPassword: newPass }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setPassMsg({ ok: false, text: data.error || 'Gagal mengganti sandi.' });
-        return;
-      }
-      setCurPass('');
-      setNewPass('');
-      setPassMsg({ ok: true, text: data.message || 'Sandi berhasil diperbarui.' });
-    } catch {
-      setPassMsg({ ok: false, text: 'Gagal terhubung ke server.' });
+    const result = await postJson<{ ok?: boolean; message?: string; error?: string }>(
+      '/api/auth/teacher/change-password',
+      { currentPassword: curPass, newPassword: newPass },
+      { Authorization: `Bearer ${teacherToken}` }
+    );
+    if (!result.ok) {
+      setPassMsg({ ok: false, text: result.error || 'Gagal mengganti sandi.' });
+      return;
     }
+    setCurPass('');
+    setNewPass('');
+    setPassMsg({ ok: true, text: result.data?.message || 'Sandi berhasil diperbarui.' });
   }
 
   const totalViolations = results.reduce((sum, r) => sum + r.violationCount, 0);
@@ -431,7 +424,9 @@ export function TeacherPanel({
             </button>
           </form>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            Untuk perubahan permanen lintas restart server, atur variabel <code className="font-mono-num">TEACHER_PASSWORD</code> pada panel <strong>Settings &gt; Secrets</strong>.
+            Untuk perubahan permanen lintas restart server atau deployment Vercel, atur variabel{' '}
+            <code className="font-mono-num">TEACHER_PASSWORD</code> pada{' '}
+            <strong>Settings &gt; Secrets / Vercel Environment Variables</strong>.
           </p>
         </section>
       </div>

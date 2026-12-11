@@ -33,6 +33,7 @@ import {
   saveStudentProfile,
 } from '../utils/storage';
 import { playAlertSfx, playClickSfx, playSuccessSfx } from '../utils/audio';
+import { postJson } from '../utils/api';
 
 interface SecureExamModeProps {
   subBab: SubBabData;
@@ -196,40 +197,29 @@ export function SecureExamMode({
           ? state.answerTimesMs.reduce((a, b) => a + b, 0) / state.answerTimesMs.length / 1000
           : elapsedSec / Math.max(1, Object.keys(state.answers).length);
 
-      try {
-        const res = await fetch('/api/ai/proctor', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            subject: subBab.mapelNama,
-            subBab: subBab.subBabJudul,
-            elapsedSec,
-            answeredCount: Object.keys(state.answers).length,
-            totalQuestions: subBab.pilgan.length,
-            avgAnswerSec,
-            rapidClicks: state.rapidClicks,
-            shortcutAttempts: state.shortcutAttempts,
-            pasteAttempts: state.pasteAttempts,
-            resizeEvents: state.resizeEvents,
-            mouseLeaveCount: state.mouseLeaveCount,
-            violations: state.violations.map((v) => ({ type: v.type, time: v.time })),
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          setAiStatus('error');
-          setAiErrorMsg(data.error || 'Analisis AI tidak tersedia saat ini.');
-          return undefined;
-        }
-        const report = data as AIProctorReport;
-        setLiveAiReport(report);
-        setAiStatus('done');
-        return report;
-      } catch {
+      const result = await postJson<AIProctorReport>('/api/ai/proctor', {
+        subject: subBab.mapelNama,
+        subBab: subBab.subBabJudul,
+        elapsedSec,
+        answeredCount: Object.keys(state.answers).length,
+        totalQuestions: subBab.pilgan.length,
+        avgAnswerSec,
+        rapidClicks: state.rapidClicks,
+        shortcutAttempts: state.shortcutAttempts,
+        pasteAttempts: state.pasteAttempts,
+        resizeEvents: state.resizeEvents,
+        mouseLeaveCount: state.mouseLeaveCount,
+        violations: state.violations.map((v) => ({ type: v.type, time: v.time })),
+      });
+      if (!result.ok || !result.data) {
         setAiStatus('error');
-        setAiErrorMsg('Koneksi ke server AI proctor gagal.');
+        setAiErrorMsg(result.error || 'Analisis AI tidak tersedia saat ini.');
         return undefined;
       }
+      const report = result.data;
+      setLiveAiReport(report);
+      setAiStatus('done');
+      return report;
     },
     [subBab.mapelNama, subBab.pilgan.length, subBab.subBabJudul]
   );
@@ -564,21 +554,17 @@ export function SecureExamMode({
     setUnlockBusy(true);
     setUnlockError('');
     try {
-      const res = await fetch('/api/auth/teacher', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: unlockPass }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.authenticated) {
-        setUnlockError(data.error || 'Sandi guru tidak sesuai.');
+      const result = await postJson<{ authenticated?: boolean; error?: string }>(
+        '/api/auth/teacher',
+        { password: unlockPass }
+      );
+      if (!result.ok || !result.data?.authenticated) {
+        setUnlockError(result.error || 'Sandi guru tidak sesuai.');
         setUnlockPass('');
         return;
       }
       setUnlockPass('');
       setTeacherVerifiedForLock(true);
-    } catch {
-      setUnlockError('Gagal menghubungi server verifikasi.');
     } finally {
       setUnlockBusy(false);
     }
