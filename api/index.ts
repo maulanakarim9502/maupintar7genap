@@ -142,9 +142,27 @@ function getGeminiClient(): GoogleGenAI | null {
 export function createApiApp(): Express {
   const app = express();
   app.disable('x-powered-by');
+
+  // Reconstruct /api/<route> when invoked through Vercel rewrite (/api/index?__route=...)
+  app.use((req, _res, next) => {
+    try {
+      const parsed = new URL(req.url || '/', 'http://localhost');
+      const routeParam = parsed.searchParams.get('__route');
+      if (routeParam !== null) {
+        parsed.searchParams.delete('__route');
+        const cleanRoute = routeParam.replace(/^\/+/, '');
+        const qs = parsed.searchParams.toString();
+        req.url = `/api${cleanRoute ? `/${cleanRoute}` : ''}${qs ? `?${qs}` : ''}`;
+      }
+    } catch {
+      // ignore malformed URL
+    }
+    next();
+  });
+
   app.use(express.json({ limit: '100kb' }));
 
-  app.get('/api/health', (_req, res) => {
+  app.get(['/api', '/api/index', '/api/health'], (_req, res) => {
     res.json({
       ok: true,
       runtime: process.env.VERCEL ? 'vercel-serverless' : 'node-server',
@@ -373,4 +391,7 @@ export function createApiApp(): Express {
 }
 
 const serverlessApp = createApiApp();
-export default serverlessApp;
+
+export default function handler(req: Request, res: Response) {
+  return serverlessApp(req, res);
+}
